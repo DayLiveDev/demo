@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin — Smith Plumbing</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy: #0d1b2a;
+      --navy-mid: #1a2e45;
+      --accent: #2a7de1;
+      --accent-dark: #1a5fb0;
+      --white: #ffffff;
+      --off-white: #f4f7fb;
+      --border: #d0dcea;
+      --text: #0d1b2a;
+      --muted: #5a7a99;
+      --success: #2e7d32;
+      --danger: #c62828;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--off-white);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* LOGIN */
+    #login-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--navy);
+    }
+
+    .login-card {
+      background: var(--white);
+      border-radius: 16px;
+      padding: 2.5rem;
+      width: 100%;
+      max-width: 380px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+
+    .login-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 1.75rem;
+    }
+
+    .login-logo span { font-size: 1.1rem; font-weight: 700; color: var(--navy); }
+
+    .login-card h1 { font-size: 1.3rem; font-weight: 700; margin-bottom: 0.25rem; }
+    .login-card p { color: var(--muted); font-size: 0.88rem; margin-bottom: 1.75rem; }
+
+    .login-group { display: flex; flex-direction: column; gap: 5px; margin-bottom: 1rem; }
+    .login-group label { font-size: 0.82rem; font-weight: 600; }
+    .login-group input {
+      padding: 11px 14px; border: 1.5px solid var(--border); border-radius: 8px;
+      font-size: 0.92rem; font-family: inherit; color: var(--text);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .login-group input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(42,125,225,0.12); }
+
+    .login-btn {
+      width: 100%; background: var(--accent); color: var(--white); border: none;
+      padding: 12px; border-radius: 8px; font-size: 0.95rem; font-weight: 700;
+      cursor: pointer; transition: background 0.2s; margin-top: 0.5rem;
+    }
+    .login-btn:hover { background: var(--accent-dark); }
+
+    .login-error {
+      color: var(--danger); font-size: 0.82rem; margin-top: 0.75rem;
+      text-align: center; display: none;
+    }
+
+    /* ADMIN LAYOUT */
+    #admin-screen { display: none; }
+
+    header {
+      background: var(--navy);
+      padding: 0 2rem;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .header-logo { display: flex; align-items: center; gap: 10px; }
+    .header-logo span { color: var(--white); font-weight: 700; font-size: 1rem; }
+    .header-badge { background: rgba(42,125,225,0.2); color: #6db3ff; font-size: 0.7rem; font-weight: 700; padding: 3px 8px; border-radius: 10px; letter-spacing: 0.05em; text-transform: uppercase; }
+
+    .header-actions { display: flex; align-items: center; gap: 0.75rem; }
+
+    .btn-preview {
+      background: transparent; color: #8fa3bc; border: 1px solid rgba(255,255,255,0.15);
+      padding: 7px 14px; border-radius: 6px; font-size: 0.82rem; font-weight: 600;
+      cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;
+      transition: color 0.2s, border-color 0.2s;
+    }
+    .btn-preview:hover { color: var(--white); border-color: rgba(255,255,255,0.4); }
+
+    .btn-save {
+      background: var(--accent); color: var(--white); border: none;
+      padding: 7px 18px; border-radius: 6px; font-size: 0.85rem; font-weight: 700;
+      cursor: pointer; transition: background 0.2s;
+    }
+    .btn-save:hover { background: var(--accent-dark); }
+    .btn-save.saved { background: var(--success); }
+
+    .btn-logout {
+      background: transparent; color: #8fa3bc; border: none;
+      font-size: 0.82rem; cursor: pointer; padding: 7px 10px;
+      transition: color 0.2s;
+    }
+    .btn-logout:hover { color: var(--white); }
+
+    /* TABS */
+    .tabs {
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      padding: 0 2rem;
+      display: flex;
+      gap: 0;
+      overflow-x: auto;
+    }
+
+    .tab {
+      padding: 14px 18px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      white-space: nowrap;
+      transition: color 0.2s, border-color 0.2s;
+      background: none;
+      border-top: none;
+      border-left: none;
+      border-right: none;
+    }
+
+    .tab:hover { color: var(--text); }
+    .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+    /* CONTENT */
+    .admin-body { max-width: 860px; margin: 0 auto; padding: 2rem; }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .panel-title { font-size: 1.15rem; font-weight: 700; margin-bottom: 1.5rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--border); }
+
+    .field-group {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+
+    .field-group-title {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 1rem;
+    }
+
+    .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 0.9rem; }
+    .field:last-child { margin-bottom: 0; }
+    .field label { font-size: 0.82rem; font-weight: 600; color: var(--text); }
+
+    .field input, .field textarea {
+      padding: 9px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 7px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      color: var(--text);
+      background: var(--white);
+      transition: border-color 0.2s, box-shadow 0.2s;
+      width: 100%;
+    }
+    .field input:focus, .field textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(42,125,225,0.1);
+    }
+    .field textarea { resize: vertical; min-height: 80px; }
+
+    .field-hint { font-size: 0.75rem; color: var(--muted); }
+
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+    .toast {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      background: var(--success);
+      color: var(--white);
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+      transform: translateY(80px);
+      opacity: 0;
+      transition: transform 0.3s, opacity 0.3s;
+      z-index: 999;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+
+    .reset-link {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-align: right;
+      display: block;
+      margin-top: 1.5rem;
+      cursor: pointer;
+    }
+    .reset-link:hover { color: var(--danger); }
+
+    @media (max-width: 600px) {
+      .admin-body { padding: 1rem; }
+      .two-col { grid-template-columns: 1fr; }
+      header { padding: 0 1rem; }
+      .tabs { padding: 0 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">
+      <svg width="32" height="32" viewBox="0 0 28 28" fill="none">
+        <rect width="28" height="28" rx="6" fill="#2a7de1"/>
+        <path d="M8 20c0-3.314 2.686-6 6-6s6 2.686 6 6" stroke="white" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="14" cy="10" r="3" stroke="white" stroke-width="2"/>
+      </svg>
+      <span>Smith Plumbing</span>
+    </div>
+    <h1>Website Admin</h1>
+    <p>Sign in to update your website content.</p>
+    <form onsubmit="doLogin(event)">
+      <div class="login-group">
+        <label for="login-pass">Password</label>
+        <input type="password" id="login-pass" placeholder="Enter password" autocomplete="current-password">
+      </div>
+      <button type="submit" class="login-btn">Sign In</button>
+      <div class="login-error" id="login-error">Incorrect password. Please try again.</div>
+    </form>
+  </div>
+</div>
+
+<!-- ADMIN -->
+<div id="admin-screen">
+  <header>
+    <div class="header-logo">
+      <svg width="26" height="26" viewBox="0 0 28 28" fill="none">
+        <rect width="28" height="28" rx="6" fill="#2a7de1"/>
+        <path d="M8 20c0-3.314 2.686-6 6-6s6 2.686 6 6" stroke="white" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="14" cy="10" r="3" stroke="white" stroke-width="2"/>
+      </svg>
+      <span>Smith Plumbing</span>
+      <span class="header-badge">Admin</span>
+    </div>
+    <div class="header-actions">
+      <a href="index.html" target="_blank" class="btn-preview">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        Preview Site
+      </a>
+      <button class="btn-save" id="save-btn" onclick="saveContent()">Save Changes</button>
+      <button class="btn-logout" onclick="doLogout()">Log out</button>
+    </div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('general', this)">General</button>
+    <button class="tab" onclick="switchTab('hero', this)">Hero</button>
+    <button class="tab" onclick="switchTab('services', this)">Services</button>
+    <button class="tab" onclick="switchTab('about', this)">About</button>
+    <button class="tab" onclick="switchTab('contact', this)">Contact</button>
+  </div>
+
+  <div class="admin-body">
+
+    <!-- GENERAL -->
+    <div class="panel active" id="panel-general">
+      <div class="panel-title">General Settings</div>
+      <div class="field-group">
+        <div class="field-group-title">Business</div>
+        <div class="field">
+          <label>Business Name</label>
+          <input type="text" id="businessName">
+        </div>
+      </div>
+      <div class="field-group">
+        <div class="field-group-title">Contact Details</div>
+        <div class="field">
+          <label>Phone Number (display)</label>
+          <input type="text" id="phone" placeholder="e.g. 0161 234 5678">
+          <span class="field-hint">Shown in text across the site</span>
+        </div>
+        <div class="field">
+          <label>Phone Number (dial link)</label>
+          <input type="text" id="phoneHref" placeholder="e.g. tel:01612345678">
+          <span class="field-hint">Must start with "tel:" and contain no spaces</span>
+        </div>
+        <div class="field">
+          <label>Call Button Text</label>
+          <input type="text" id="phoneDisplay" placeholder="e.g. Call 0161 234 5678">
+        </div>
+        <div class="field">
+          <label>Email Address</label>
+          <input type="email" id="email">
+        </div>
+        <div class="field">
+          <label>Location</label>
+          <input type="text" id="location">
+        </div>
+        <div class="field">
+          <label>Opening Hours</label>
+          <input type="text" id="hours" placeholder="e.g. Mon–Sat 7am–8pm · 24/7 Emergencies">
+        </div>
+      </div>
+      <div class="field-group">
+        <div class="field-group-title">Admin Password</div>
+        <div class="field">
+          <label>New Password</label>
+          <input type="password" id="new-password" placeholder="Leave blank to keep current">
+        </div>
+        <div class="field">
+          <label>Confirm New Password</label>
+          <input type="password" id="confirm-password" placeholder="Leave blank to keep current">
+        </div>
+      </div>
+    </div>
+
+    <!-- HERO -->
+    <div class="panel" id="panel-hero">
+      <div class="panel-title">Hero Section</div>
+      <div class="field-group">
+        <div class="field">
+          <label>Badge Text</label>
+          <input type="text" id="heroBadge" placeholder="e.g. 24/7 Available in Manchester">
+        </div>
+        <div class="field">
+          <label>Headline</label>
+          <input type="text" id="heroHeadline" placeholder="e.g. Plumbing You Can &lt;span&gt;Trust&lt;/span&gt;, Fixed Fast">
+          <span class="field-hint">Wrap a word in &lt;span&gt;&lt;/span&gt; to highlight it in blue</span>
+        </div>
+        <div class="field">
+          <label>Subtext</label>
+          <textarea id="heroSubtext"></textarea>
+        </div>
+      </div>
+      <div class="field-group">
+        <div class="field-group-title">Stats</div>
+        <div class="two-col">
+          <div class="field"><label>Stat 1 — Value</label><input type="text" id="stat1Value"></div>
+          <div class="field"><label>Stat 1 — Label</label><input type="text" id="stat1Label"></div>
+        </div>
+        <div class="two-col">
+          <div class="field"><label>Stat 2 — Value</label><input type="text" id="stat2Value"></div>
+          <div class="field"><label>Stat 2 — Label</label><input type="text" id="stat2Label"></div>
+        </div>
+        <div class="two-col">
+          <div class="field"><label>Stat 3 — Value</label><input type="text" id="stat3Value"></div>
+          <div class="field"><label>Stat 3 — Label</label><input type="text" id="stat3Label"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SERVICES -->
+    <div class="panel" id="panel-services">
+      <div class="panel-title">Services</div>
+      <div id="services-list"></div>
+    </div>
+
+    <!-- ABOUT -->
+    <div class="panel" id="panel-about">
+      <div class="panel-title">About Section</div>
+      <div class="field-group">
+        <div class="field-group-title">Heading</div>
+        <div class="field"><label>Headline</label><input type="text" id="aboutHeadline"></div>
+      </div>
+      <div class="field-group">
+        <div class="field-group-title">Body Text</div>
+        <div class="field"><label>Paragraph 1</label><textarea id="aboutP1"></textarea></div>
+        <div class="field"><label>Paragraph 2</label><textarea id="aboutP2"></textarea></div>
+        <div class="field"><label>Paragraph 3</label><textarea id="aboutP3"></textarea></div>
+      </div>
+      <div class="field-group">
+        <div class="field-group-title">Checklist (Why Customers Choose Us)</div>
+        <div class="field"><label>Item 1</label><input type="text" id="check1"></div>
+        <div class="field"><label>Item 2</label><input type="text" id="check2"></div>
+        <div class="field"><label>Item 3</label><input type="text" id="check3"></div>
+        <div class="field"><label>Item 4</label><input type="text" id="check4"></div>
+        <div class="field"><label>Item 5</label><input type="text" id="check5"></div>
+        <div class="field"><label>Item 6</label><input type="text" id="check6"></div>
+        <div class="field"><label>Item 7</label><input type="text" id="check7"></div>
+      </div>
+    </div>
+
+    <!-- CONTACT -->
+    <div class="panel" id="panel-contact">
+      <div class="panel-title">Contact Details</div>
+      <p style="color:var(--muted);font-size:0.88rem;margin-bottom:1.5rem;">Contact details are managed in the <strong>General</strong> tab.</p>
+      <div class="field-group" style="background:#fff8e1;border-color:#ffe082;">
+        <div class="field-group-title" style="color:#b45309;">Quick tip</div>
+        <p style="font-size:0.85rem;color:#78350f;">Update your phone number, email, location, and hours under the <strong>General</strong> tab — they'll automatically update everywhere on the site including the contact section.</p>
+      </div>
+    </div>
+
+    <span class="reset-link" onclick="resetContent()">Reset all content to defaults</span>
+  </div>
+</div>
+
+<div class="toast" id="toast">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+  Changes saved!
+</div>
+
+<script>
+  const DEFAULT_PASSWORD = 'smith123';
+  const FIELDS = [
+    'businessName','phone','phoneHref','phoneDisplay','email','location','hours',
+    'heroBadge','heroHeadline','heroSubtext',
+    'stat1Value','stat1Label','stat2Value','stat2Label','stat3Value','stat3Label',
+    'service1Title','service1Desc','service1Tag',
+    'service2Title','service2Desc','service2Tag',
+    'service3Title','service3Desc','service3Tag',
+    'service4Title','service4Desc','service4Tag',
+    'service5Title','service5Desc','service5Tag',
+    'service6Title','service6Desc','service6Tag',
+    'check1','check2','check3','check4','check5','check6','check7',
+    'aboutHeadline','aboutP1','aboutP2','aboutP3'
+  ];
+
+  const defaults = {
+    businessName: 'Smith Plumbing',
+    phone: '0161 234 5678', phoneHref: 'tel:01612345678', phoneDisplay: 'Call 0161 234 5678',
+    email: 'hello@smithplumbing.co.uk', location: 'Manchester, Greater Manchester',
+    hours: 'Mon\u2013Sat 7am\u20138pm \u00b7 24/7 Emergencies',
+    heroBadge: '24/7 Available in Manchester',
+    heroHeadline: 'Plumbing You Can <span>Trust</span>, Fixed Fast',
+    heroSubtext: 'Smith Plumbing delivers expert plumbing services across Greater Manchester \u2014 from emergency callouts to full bathroom installations. No call-out fee, no hidden costs.',
+    stat1Value: '20+', stat1Label: 'Years Experience',
+    stat2Value: '2,500+', stat2Label: 'Jobs Completed',
+    stat3Value: '60 min', stat3Label: 'Avg Response Time',
+    service1Title: 'Emergency Callout', service1Desc: 'Burst pipes, flooding, major leaks \u2014 we respond fast, day or night. Our team is on call 24 hours a day, 7 days a week across Greater Manchester.', service1Tag: '24/7 Available',
+    service2Title: 'Boiler Repair & Servicing', service2Desc: 'Gas Safe registered engineers for boiler repairs, annual services, and full replacements. We work on all major brands including Worcester, Vaillant, and Ideal.', service2Tag: 'Gas Safe Registered',
+    service3Title: 'Bathroom Fitting', service3Desc: 'Complete bathroom installations from design to finish \u2014 showers, baths, basins, tiling, and waterproofing. Transformed in as little as 3 days.', service3Tag: 'Full Fit-Out',
+    service4Title: 'Leak Detection', service4Desc: 'Using modern diagnostic tools to trace hidden leaks before they cause serious damage \u2014 saving you money on repairs and water bills.', service4Tag: 'Non-Invasive',
+    service5Title: 'Central Heating', service5Desc: 'System installation, power flushing, radiator fitting, and thermostat upgrades. Keep your home warm and energy-efficient all year round.', service5Tag: 'Energy Efficient',
+    service6Title: 'General Plumbing', service6Desc: 'Tap repairs, toilet fitting, pipe lagging, kitchen plumbing, and more. No job too small \u2014 we handle everything with the same level of care.', service6Tag: 'From \u00a360',
+    check1: 'Gas Safe Registered (ID: 123456)', check2: 'No call-out fee, fixed pricing',
+    check3: 'Fully insured to \u00a32 million', check4: 'All work guaranteed for 12 months',
+    check5: 'Neat, tidy, and respectful of your home', check6: 'Same-day availability for emergencies',
+    check7: 'Serving Manchester for over 20 years',
+    aboutHeadline: "Manchester's Local Plumbing Experts",
+    aboutP1: 'Founded by Dave Smith in 2003, Smith Plumbing has grown from a one-man operation to a trusted team of seven Gas Safe engineers covering the whole of Greater Manchester.',
+    aboutP2: 'We built our reputation on doing honest work at fair prices. No upselling, no scare tactics \u2014 just straightforward advice and quality workmanship that lasts.',
+    aboutP3: "Whether it's a dripping tap or a full bathroom renovation, every job gets the same level of care and attention. We treat your home like our own."
+  };
+
+  // Build services fields dynamically
+  const serviceNames = ['Emergency Callout','Boiler Repair & Servicing','Bathroom Fitting','Leak Detection','Central Heating','General Plumbing'];
+  const servicesList = document.getElementById('services-list');
+  serviceNames.forEach((name, i) => {
+    const n = i + 1;
+    servicesList.innerHTML += `
+      <div class="field-group">
+        <div class="field-group-title">Service ${n}</div>
+        <div class="field"><label>Title</label><input type="text" id="service${n}Title"></div>
+        <div class="field"><label>Description</label><textarea id="service${n}Desc"></textarea></div>
+        <div class="field"><label>Tag</label><input type="text" id="service${n}Tag" placeholder="e.g. 24/7 Available"></div>
+      </div>`;
+  });
+
+  function getPassword() {
+    return localStorage.getItem('cmsPassword') || DEFAULT_PASSWORD;
+  }
+
+  function doLogin(e) {
+    e.preventDefault();
+    const pass = document.getElementById('login-pass').value;
+    if (pass === getPassword()) {
+      document.getElementById('login-screen').style.display = 'none';
+      document.getElementById('admin-screen').style.display = 'block';
+      loadFields();
+    } else {
+      document.getElementById('login-error').style.display = 'block';
+      document.getElementById('login-pass').value = '';
+    }
+  }
+
+  function doLogout() {
+    document.getElementById('login-screen').style.display = 'flex';
+    document.getElementById('admin-screen').style.display = 'none';
+    document.getElementById('login-pass').value = '';
+  }
+
+  function loadFields() {
+    const saved = JSON.parse(localStorage.getItem('cmsContent') || '{}');
+    const content = Object.assign({}, defaults, saved);
+    FIELDS.forEach(key => {
+      const el = document.getElementById(key);
+      if (el) el.value = content[key] || '';
+    });
+  }
+
+  function saveContent() {
+    // Handle password change
+    const newPass = document.getElementById('new-password').value;
+    const confirmPass = document.getElementById('confirm-password').value;
+    if (newPass) {
+      if (newPass !== confirmPass) {
+        alert('Passwords do not match. Please try again.');
+        return;
+      }
+      localStorage.setItem('cmsPassword', newPass);
+      document.getElementById('new-password').value = '';
+      document.getElementById('confirm-password').value = '';
+    }
+
+    const content = {};
+    FIELDS.forEach(key => {
+      const el = document.getElementById(key);
+      if (el) content[key] = el.value;
+    });
+    localStorage.setItem('cmsContent', JSON.stringify(content));
+
+    const btn = document.getElementById('save-btn');
+    btn.textContent = 'Saved!';
+    btn.classList.add('saved');
+    setTimeout(() => { btn.textContent = 'Save Changes'; btn.classList.remove('saved'); }, 2500);
+
+    const toast = document.getElementById('toast');
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 3000);
+  }
+
+  function resetContent() {
+    if (!confirm('Reset all content to defaults? This cannot be undone.')) return;
+    localStorage.removeItem('cmsContent');
+    loadFields();
+    const toast = document.getElementById('toast');
+    toast.querySelector('svg').nextSibling.textContent = ' Reset to defaults!';
+    toast.classList.add('show');
+    setTimeout(() => { toast.classList.remove('show'); toast.querySelector('svg').nextSibling.textContent = ' Changes saved!'; }, 3000);
+  }
+
+  function switchTab(name, btn) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('panel-' + name).classList.add('active');
+  }
+</script>
+</body>
+</html>
